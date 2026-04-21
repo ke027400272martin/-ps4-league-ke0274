@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KE0274 GAMERS - PS4 League Table</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-hover: #1e40af;
+      --accent: #f59e0b;
+      --text: #1f2937;
+      --text-light: #6b7280;
+      --border: #e5e7eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    
+    body { 
+      background: var(--bg); 
+      color: var(--text); 
+      line-height: 1.5; 
+      padding: 20px;
+      /* DualShock 5 Background with KE0274 GAMERS */
+      background-image: 
+        radial-gradient(ellipse at top, rgba(30, 58, 138, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom, rgba(245, 158, 11, 0.05) 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 600' opacity='0.15'%3E%3Cg fill='%231e3a8a'%3E%3Cpath d='M400 250c-80 0-150 40-150 120 0 60 40 100 100 100h500c60 0 100-40 100-100 0-80-70-120-150-120H400z'/%3E%3Ccircle cx='350' cy='280' r='40'/%3E%3Ccircle cx='850' cy='280' r='40'/%3E%3Crect x='320' y='200' width='60' height='40' rx='10'/%3E%3Crect x='820' y='200' width='60' height='40' rx='10'/%3E%3C/g%3E%3Ctext x='600' y='450' font-family='Arial' font-size='72' font-weight='bold' fill='%231e3a8a' text-anchor='middle'%3EKE0274 GAMERS%3C/text%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+    
+    header { text-align: center; margin-bottom: 30px; }
+    header h1 { color: var(--primary); font-size: 1.8rem; margin-bottom: 5px; }
+    header p { color: var(--text-light); font-size: 0.95rem; }
+
+    .container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr; gap: 25px; }
+    @media (min-width: 768px) { .container { grid-template-columns: 350px 1fr; } }
+
+    .card { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: var(--shadow); }
+    h2 { color: var(--primary); margin-bottom: 15px; font-size: 1.3rem; border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+
+    /* Form Styles */
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: 500; font-size: 0.9rem; }
+    select, input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; }
+    select:focus, input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,58,138,0.1); }
+    .score-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+    .score-row input { text-align: center; font-weight: bold; }
+    .vs { font-weight: bold; color: var(--text-light); padding-bottom: 5px; }
+
+    .btn { padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 500; transition: all 0.2s; }
+    .btn-primary { background: var(--primary); color: white; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-edit { background: var(--accent); color: white; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-delete { background: var(--danger); color: white; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-reset { background: #6b7280; color: white; margin-top: 10px; width: 100%; }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* Table Styles */
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    th { background: #f8fafc; padding: 10px 8px; text-align: center; border-bottom: 2px solid var(--border); font-weight: 600; color: var(--text-light); }
+    td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); }
+    tr:hover { background: #f1f5f9; }
+    .team-cell { text-align: left !important; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+    .team-logo { width: 35px; height: 35px; object-fit: contain; flex-shrink: 0; background: white; border-radius: 50%; padding: 2px; }
+    .team-info { display: flex; flex-direction: column; }
+    .team-name { font-weight: 600; font-size: 0.95rem; }
+    .manager { font-size: 0.75rem; color: var(--text-light); }
+    .pos { width: 40px; font-weight: bold; }
+    .pos-1 { color: var(--success); }
+    .pos-2 { color: var(--primary); }
+
+    /* Matches List */
+    .match-list { max-height: 300px; overflow-y: auto; margin-top: 10px; }
+    .match-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px dashed var(--border); }
+    .match-info { font-weight: 500; }
+    .match-score { background: var(--primary); color: white; padding: 4px 10px; border-radius: 20px; font-size: 0.85rem; margin: 0 8px; }
+    .match-actions { display: flex; gap: 5px; }
+
+    .hidden { display: none; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: white; padding: 12px 20px; border-radius: 8px; box-shadow: var(--shadow); transform: translateY(100px); transition: transform 0.3s; z-index: 1000; }
+    .toast.show { transform: translateY(0); }
+
+    @media (max-width: 600px) {
+      .team-logo { width: 28px; height: 28px; }
+      table { font-size: 0.8rem; }
+      th, td { padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎮 PS4 League Table</h1>
+    <p>KE0274 PEFA MFANGANO CYDC Project</p>
+  </header>
+
+  <div class="container">
+    <!-- Input Section -->
+    <section class="card">
+      <h2>🎮 Record Match Result</h2>
+      <form id="matchForm">
+        <input type="hidden" id="editId">
+        <div class="form-group">
+          <label for="homeTeam">Home Team</label>
+          <select id="homeTeam" required></select>
+        </div>
+        <div class="score-row">
+          <div class="form-group">
+            <input type="number" id="homeGoals" min="0" value="0" required>
+          </div>
+          <div class="vs">VS</div>
+          <div class="form-group">
+            <input type="number" id="awayGoals" min="0" value="0" required>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 15px;">
+          <label for="awayTeam">Away Team</label>
+          <select id="awayTeam" required></select>
+        </div>
+        <button type="submit" class="btn btn-primary" id="submitBtn">Add Match</button>
+      </form>
+      <button class="btn btn-reset" onclick="resetLeague()">🗑️ Reset League Data</button>
+    </section>
+
+    <!-- Standings Section -->
+    <section class="card">
+      <h2>🎮 Current Standings</h2>
+      <table id="standingsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Club</th>
+            <th>P</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>GF</th>
+            <th>GA</th>
+            <th>GD</th>
+            <th>Pts</th>
+          </tr>
+        </thead>
+        <tbody id="standingsBody"></tbody>
+      </table>
+    </section>
+
+    <!-- Match History Section -->
+    <section class="card" style="grid-column: 1 / -1;">
+      <h2>📜 Match History</h2>
+      <div class="match-list" id="matchList">
+        <p style="color: var(--text-light); text-align: center; padding: 20px;">No matches played yet.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Changes saved successfully</div>
+
+  <script>
+    // ================= CONFIG & STATE =================
+    const DEFAULT_TEAMS = [
+      { 
+        name: "Manchester City", 
+        manager: "Martin Luther",
+        logo: "https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg"
+      },
+      { 
+        name: "Real Madrid", 
+        manager: "Alfred Otieno",
+        logo: "https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg"
+      },
+      { 
+        name: "France", 
+        manager: "Isaac Omonndi",
+        logo: "France.jpeg"
+      },
+      { 
+        name: "Bayern Munich", 
+        manager: "Emmanuel Isaac",
+        logo: "https://upload.wikimedia.org/wikipedia/commons/1/1b/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg"
+      },
+      { 
+        name: "Barcelona", 
+        manager: "Meshack Clinton",
+        logo: "https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg"
+      },
+      { 
+        name: "Paris Saint-Germain", 
+        manager: "Cliff Ochomo",
+        logo: "https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg"
+      }
+    ];
+
+    let matches = [];
+    let teams = [];
+    let editingId = null;
+
+    // ================= INITIALIZATION =================
+    function init() {
+      loadMatches();
+      populateDropdowns();
+      calculateStandings();
+      renderTable();
+      renderMatches();
+    }
+
+    function loadMatches() {
+      const stored = localStorage.getItem('ps4_league_matches');
+      matches = stored ? JSON.parse(stored) : [];
+    }
+
+    function saveMatches() {
+      localStorage.setItem('ps4_league_matches', JSON.stringify(matches));
+      showToast('League data updated');
+    }
+
+    function populateDropdowns() {
+      const homeSel = document.getElementById('homeTeam');
+      const awaySel = document.getElementById('awayTeam');
+      homeSel.innerHTML = '';
+      awaySel.innerHTML = '';
+      DEFAULT_TEAMS.forEach(t => {
+        homeSel.add(new Option(t.name, t.name));
+        awaySel.add(new Option(t.name, t.name));
+      });
+    }
+
+    // ================= CALCULATIONS =================
+    function calculateStandings() {
+      // Reset stats
+      teams = DEFAULT_TEAMS.map(t => ({
+        ...t, played: 0, won: 0, drawn: 0, lost: 0, gf: 0, ga: 0, gd: 0, pts: 0
+      }));
+
+      matches.forEach(m => {
+        updateTeam(m.home, m.homeGoals, m.awayGoals);
+        updateTeam(m.away, m.awayGoals, m.homeGoals);
+      });
+
+      // Sort: Points DESC → GD DESC → GF DESC
+      teams.sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+    }
+
+    function updateTeam(teamName, gf, ga) {
+      const t = teams.find(x => x.name === teamName);
+      if (!t) return;
+      t.played++;
+      t.gf += gf;
+      t.ga += ga;
+      t.gd = t.gf - t.ga;
+      if (gf > ga) { t.won++; t.pts += 3; }
+      else if (gf === ga) { t.drawn++; t.pts += 1; }
+      else { t.lost++; }
+    }
+
+    // ================= RENDERING =================
+    function renderTable() {
+      const tbody = document.getElementById('standingsBody');
+      tbody.innerHTML = '';
+      teams.forEach((t, i) => {
+        const posClass = i === 0 ? 'pos-1' : i === 1 ? 'pos-2' : '';
+        tbody.innerHTML += `
+          <tr>
+            <td class="pos ${posClass}">${i + 1}</td>
+            <td class="team-cell">
+              <img src="${t.logo}" alt="${t.name}" class="team-logo" onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2235%22 height=%2235%22><circle cx=%2217.5%22 cy=%2217.5%22 r=%2215%22 fill=%22%231e3a8a%22/><text x=%2250%%22 y=%2250%%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22white%22 font-size=%2214%22 font-weight=%22bold%22>${t.name.charAt(0)}</text></svg>'">
+              <div class="team-info">
+                <span class="team-name">${t.name}</span>
+                <span class="manager">${t.manager}</span>
+              </div>
+            </td>
+            <td>${t.played}</td>
+            <td>${t.won}</td>
+            <td>${t.drawn}</td>
+            <td>${t.lost}</td>
+            <td>${t.gf}</td>
+            <td>${t.ga}</td>
+            <td>${t.gd > 0 ? '+' + t.gd : t.gd}</td>
+            <td style="font-weight:bold; color: var(--primary);">${t.pts}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderMatches() {
+      const list = document.getElementById('matchList');
+      if (matches.length === 0) {
+        list.innerHTML = '<p style="color: var(--text-light); text-align: center; padding: 20px;">No matches played yet.</p>';
+        return;
+      }
+      list.innerHTML = '';
+      // Show newest first
+      [...matches].reverse().forEach(m => {
+        list.innerHTML += `
+          <div class="match-item">
+            <div class="match-info">
+              ${m.home} <span class="match-score">${m.homeGoals} - ${m.awayGoals}</span> ${m.away}
+            </div>
+            <div class="match-actions">
+              <button class="btn btn-edit" onclick="editMatch(${m.id})">✏️ Edit</button>
+              <button class="btn btn-delete" onclick="deleteMatch(${m.id})">🗑️</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // ================= EVENT HANDLERS =================
+    document.getElementById('matchForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const home = document.getElementById('homeTeam').value;
+      const away = document.getElementById('awayTeam').value;
+      const hGoals = parseInt(document.getElementById('homeGoals').value);
+      const aGoals = parseInt(document.getElementById('awayGoals').value);
+      const editId = document.getElementById('editId').value;
+
+      if (!home || !away || home === away) return alert('Please select two different teams.');
+      if (isNaN(hGoals) || isNaN(aGoals) || hGoals < 0 || aGoals < 0) return alert('Scores must be valid non-negative numbers.');
+
+      if (editId) {
+        const idx = matches.findIndex(m => m.id == editId);
+        if (idx > -1) {
+          matches[idx] = { id: parseInt(editId), home, away, homeGoals: hGoals, awayGoals: aGoals };
+        }
+        resetFormState();
+      } else {
+        const newId = matches.length ? Math.max(...matches.map(m => m.id)) + 1 : 1;
+        matches.push({ id: newId, home, away, homeGoals: hGoals, awayGoals: aGoals });
+      }
+
+      saveMatches();
+      calculateStandings();
+      renderTable();
+      renderMatches();
+      e.target.reset();
+    });
+
+    function editMatch(id) {
+      const m = matches.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('homeTeam').value = m.home;
+      document.getElementById('awayTeam').value = m.away;
+      document.getElementById('homeGoals').value = m.homeGoals;
+      document.getElementById('awayGoals').value = m.awayGoals;
+      document.getElementById('editId').value = id;
+      document.getElementById('submitBtn').textContent = '💾 Update Match';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteMatch(id) {
+      if (!confirm('Are you sure you want to delete this match?')) return;
+      matches = matches.filter(m => m.id !== id);
+      saveMatches();
+      calculateStandings();
+      renderTable();
+      renderMatches();
+      resetFormState();
+    }
+
+    function resetLeague() {
+      if (confirm('⚠️ This will delete all match history and reset the table. Continue?')) {
+        matches = [];
+        saveMatches();
+        calculateStandings();
+        renderTable();
+        renderMatches();
+        resetFormState();
+      }
+    }
+
+    function resetFormState() {
+      document.getElementById('editId').value = '';
+      document.getElementById('submitBtn').textContent = '➕ Add Match';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // Start App
+    init();
+  </script>
+</body>
+</html>
